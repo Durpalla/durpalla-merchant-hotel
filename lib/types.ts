@@ -11,7 +11,7 @@ export interface HotelContent {
   reviews: Review[]; reviewStats: { count: number; average: number | null };
   locationHighlights: string[]; stats: { properties: number; guests: number; rating: number | null; reviews: number };
 }
-export interface Property { id: string; name: string; description: string; address: string; images: string[]; facilities: string[]; checkIn?: string; checkOut?: string; starRating?: number; rating?: number; reviewCount?: number; locationHighlights: string[] }
+export interface Property { id: string; propertyType: string; name: string; description: string; address: string; images: string[]; facilities: string[]; checkIn?: string; checkOut?: string; starRating?: number; rating?: number; reviewCount?: number; locationHighlights: string[] }
 export interface FeeLine { code: string; label: string; percent?: number; amount: number }
 export interface Quote {
   ratePlanId?: string;

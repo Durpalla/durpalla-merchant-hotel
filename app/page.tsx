@@ -1,3 +1,5 @@
+import { LocationMap } from "@/components/LocationMap";
+import { StorefrontBanner } from "@/components/StorefrontBanner";
 import Image from "next/image";
 import Link from "next/link";
 import { BookingForm } from "@/components/BookingForm";
@@ -6,7 +8,8 @@ import { taka } from "@/lib/merchant";
 import { getHome, getSite } from "@/lib/site";
 import { featuredRooms, getContent, getProperties } from "@/lib/hotel";
 
-const roomImages = ["/img/room1.jpg", "/img/suite.jpg", "/img/room3.jpg"];
+const imageRoot = process.env.NEXT_PUBLIC_SHARED_SITE === "1" ? "/hotel" : "";
+const roomImages = [imageRoot + "/img/room1.jpg", imageRoot + "/img/suite.jpg", imageRoot + "/img/room3.jpg"];
 
 
 export default async function Home() {
@@ -15,20 +18,20 @@ export default async function Home() {
   const hotel = properties[0];
   const facilities = [...new Set(properties.flatMap((p) => p.facilities))];
   const gallery = [...new Set([...merchant.banners.map((b) => b.image), ...properties.flatMap((p) => p.images)])];
-  const address = hotel?.address || merchant.contact.address;
+  const address = merchant.contact.address || hotel?.address;
   const { reviews, reviewStats } = content;
   const highlights = content.locationHighlights.length ? content.locationHighlights : hotel?.locationHighlights ?? [];
   return (
     <>
-      <section className="relative isolate">
-        <Image src={merchant.heroImage ?? hotel?.images[0] ?? "/img/resort.jpg"} alt={`${merchant.name} beachfront resort`} fill priority sizes="100vw" className="-z-10 object-cover" />
+      {merchant.banners.length ? <StorefrontBanner /> : <section className="relative isolate">
+        <Image src={merchant.heroImage ?? hotel?.images[0] ?? imageRoot + "/img/resort.jpg"} alt={`${merchant.name} accommodation`} fill priority sizes="100vw" className="-z-10 object-cover" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-brand-dark/95 via-brand/75 to-brand/20" />
         <div className="mx-auto max-w-7xl px-4 pb-36 pt-12 md:px-8 md:pb-40 md:pt-20">
           <p className="mb-3 text-xs font-bold uppercase tracking-widest text-amber-300">{hotel?.name && hotel.name !== merchant.name ? hotel.name : "Official website"}{address ? ` · ${address}` : ""}</p>
           <h1 className="max-w-2xl text-3xl font-extrabold leading-tight text-white md:text-5xl">{merchant.banners[0]?.title || merchant.tagline || merchant.name}</h1>
-          <p className="mt-4 max-w-xl text-white/85">{merchant.banners[0]?.subtitle || hotel?.description || "Best rate guaranteed when you book direct."}</p>
+          <p className="mt-4 max-w-xl text-white/85">{merchant.banners[0]?.subtitle || hotel?.description || "Choose your dates to see available rooms and rates."}</p>
         </div>
-      </section>
+      </section>}
       <div className="relative z-10 mx-auto -mt-28 max-w-7xl px-4 md:px-8"><BookingForm /></div>
 
       {rooms.length > 0 && <section id="rooms" className="mx-auto max-w-7xl scroll-mt-20 px-4 py-14 md:px-8">
@@ -87,13 +90,7 @@ export default async function Home() {
             <p className="mt-4 text-sm"><b>Reservations:</b> {merchant.contact.hotline}<br />{merchant.contact.email}</p>
             {hotel?.checkIn && <p className="mt-2 text-sm">Check-in from {hotel.checkIn}{hotel.checkOut ? ` · Check-out until ${hotel.checkOut}` : ""}</p>}
           </div>
-          <div className="relative min-h-64 bg-[linear-gradient(135deg,#cfe8e3_25%,#dff1ee_25%,#dff1ee_50%,#cfe8e3_50%,#cfe8e3_75%,#dff1ee_75%)] bg-[length:40px_40px]" role="img" aria-hidden>
-            <div className="absolute inset-y-0 right-0 w-1/3 bg-sky-300/60" />
-            <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-center">
-              <span className="text-4xl" aria-hidden>📍</span>
-              <p className="rounded-lg bg-white px-3 py-1 text-sm font-semibold shadow">{merchant.name}</p>
-            </div>
-          </div>
+          <LocationMap contact={merchant.contact} address={address} />
         </div>
       </section>
 
@@ -112,7 +109,7 @@ export default async function Home() {
             <div className="mx-auto hidden w-56 rounded-[2.2rem] border-[7px] border-slate-900 bg-white p-2 text-slate-900 shadow-2xl md:block">
               <div className="rounded-[1.6rem] bg-slate-50 p-3">
                 <div className="mb-2 flex items-center gap-1.5 text-xs font-bold text-brand"><span className="rounded bg-brand px-1 text-[9px] text-white">{merchant.logo.text}</span>{merchant.shortName}</div>
-                <div className="relative h-24 overflow-hidden rounded-xl"><Image src="/img/pool.jpg" alt="" fill sizes="200px" className="object-cover" /></div>
+                <div className="relative h-24 overflow-hidden rounded-xl"><Image src={imageRoot + "/img/pool.jpg"} alt="" fill sizes="200px" className="object-cover" /></div>
                 <div className="mt-2 space-y-1.5 text-[10px]">
                   <div className="rounded-lg bg-white p-2 shadow-sm"><span className="text-slate-400">CHECK-IN</span><br /><b>Pick your dates</b></div>
                   <div className="rounded-lg bg-white p-2 shadow-sm"><span className="text-slate-400">GUESTS</span><br /><b>2 Adults · 1 Room</b></div>
