@@ -1,3 +1,4 @@
+import { ServiceMenu } from "@/components/ServiceMenu";
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
@@ -7,6 +8,8 @@ import { SiteProvider } from "@/lib/site-context";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 
+export const dynamic = "force-dynamic";
+
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -14,8 +17,8 @@ export async function generateMetadata(): Promise<Metadata> {
   const base = m.domain ? new URL(`https://${m.domain}`) : undefined;
   return {
     metadataBase: base,
-    title: { default: m.seo.title || `${m.name} | Official Site – Best Rate Guaranteed`, template: `%s | ${m.name}` },
-    description: m.seo.description || `Book ${m.name} directly. Choose your room and pay securely.`,
+    title: { default: m.seo.title || `${m.name} | Rooms and availability`, template: `%s | ${m.name}` },
+    description: m.seo.description || `Explore rooms, amenities and availability at ${m.name}.`,
     keywords: m.seo.keywords,
     icons: m.favicon ? { icon: m.favicon } : undefined,
     openGraph: { siteName: m.name, type: "website", images: [m.seo.image || m.heroImage].filter((x): x is string => Boolean(x)) },
@@ -34,6 +37,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <SiteProvider value={merchant}>
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-2">Skip to content</a>
         <Header />
+        <ServiceMenu app="hotel" />
         <main id="main" className="flex-1">{children}</main>
         <Footer />
         </SiteProvider>

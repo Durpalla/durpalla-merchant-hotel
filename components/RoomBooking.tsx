@@ -45,7 +45,7 @@ export function RoomBooking({ room, stay, nights, stayLabel, quote, before, afte
           <p className="mt-2 text-sm text-slate-600">{stayLabel}</p>
           <div className="mt-4 border-t pt-3">{quote ? <QuoteLines q={quote} stay={stay} /> : <p className="text-sm text-amber-700">Not available for these dates.</p>}</div>
           <button type="button" className="btn-accent mt-4 w-full" disabled={!quote} onClick={book}>Book now</button>
-          <p className="mt-2 text-center text-xs text-slate-500">Best rate when you book direct</p>
+          <p className="mt-2 text-center text-xs text-slate-500">Review your stay details before confirming.</p>
         </div>
       </aside>
 

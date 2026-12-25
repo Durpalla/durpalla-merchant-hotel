@@ -39,7 +39,7 @@ export function toRoom(r: unknown, hotelId = ""): RoomType {
 
 export const getProperties = cache(async (): Promise<Property[]> =>
   (await sf<unknown[]>("hotel/properties", { revalidate: 300 })).map((h) => ({
-    id: s(pick(h, "id")), name: s(pick(h, "name")), description: s(pick(h, "description", "about")),
+    id: s(pick(h, "id")), name: s(pick(h, "name")), propertyType: s(pick(h, "propertyType", "property_type")) || "hotel", description: s(pick(h, "description", "about")),
     address: s(pick(h, "address", "location")), images: imgs(pick(h, "images", "gallery", "photos")),
     facilities: strs(pick(h, "facilities", "amenities")), checkIn: pick(h, "checkInTime", "check_in_time"), checkOut: pick(h, "checkOutTime", "check_out_time"),
     starRating: Number(pick(h, "starRating", "star_rating", "stars")) || undefined,
