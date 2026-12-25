@@ -16,3 +16,8 @@
 - Production 179 and 180 use menu-20261225e and gateway 28210bd. Multi-service menus follow assigned verticals. Uploaded banners override service defaults. Both assets paths verified. Merchant gateway settings now use GatewayConstant. One live platform OTP received.
 
 - 2026-12-25: Upgraded hotel storefront homepage (`Plus_Jakarta_Sans`, `StorefrontBanner`, `Icons.tsx`, `card-elevated`, `section-eyebrow`) with trust metrics strip, upgraded room/facilities/gallery/review/location sections, 3-step stay booking guide, exclusive offers, 4-pillar standard section, and group stays/events concierge CTA band. Guaranteed `#rooms`, `#amenities`, and `#gallery` sections always render (with hospitality defaults when merchant data is empty), polished `/rooms`, and added same-page smooth hash scrolling in `Header.tsx`. Verified with `npm run build`.
+
+## 2026-12-25 — Domain origin forwarding & auth input sanitization
+
+- Added `lib/input-sanitize.ts` and wired client-side and server-action input sanitization / SQLi rejection across `components/LoginForm.tsx` and `lib/auth-actions.ts`.
+- Updated `lib/storefront.ts` to forward `Origin: https://<host>` for non-local hosts so `apigw`'s `EnforceAuthorizedDomain` middleware validates the active tenant domain on every storefront API call. Typecheck (`npx tsc --noEmit`) passed.
