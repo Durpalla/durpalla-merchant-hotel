@@ -1,24 +1,91 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { getProperties, searchRooms } from "@/lib/hotel";
+import { getSite } from "@/lib/site";
 import { parseStay, fmtStay, nightsBetween } from "@/lib/stay";
 import { BookingForm } from "@/components/BookingForm";
 import { RoomResults } from "@/components/RoomResults";
-import { StateMessage } from "@/components/StateMessage";
+import { IconArrowRight, IconBed, IconPhone } from "@/components/Icons";
 
 export const metadata: Metadata = { title: "Rooms & rates" };
 
 /** GET hotel/availability (cached 60 s per tenant on the API, revalidated here every 60 s). */
-export default async function RoomsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+export default async function RoomsPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const stay = parseStay(await searchParams);
-  const [rooms, properties] = await Promise.all([searchRooms(stay), getProperties()]);
+  const [site, rooms, properties] = await Promise.all([
+    getSite(),
+    searchRooms(stay).catch(() => []),
+    getProperties().catch(() => []),
+  ]);
+  const hotline = site.contact.hotline || site.contact.phone;
+  const telHref = hotline ? `tel:${hotline.replace(/[^+0-9]/g, "")}` : null;
+
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6 md:px-8">
-      <details className="card mb-5 p-4 md:p-5" open>
-        <summary className="cursor-pointer list-none font-semibold text-brand">{fmtStay(stay)} <span className="text-sm text-accent-dark">(modify)</span></summary>
-        <div className="mt-4"><BookingForm compact initial={stay} /></div>
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="section-eyebrow">
+            <IconBed size={14} />
+            <span>Live Availability</span>
+          </p>
+          <h1 className="mt-2 font-display text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+            Rooms &amp; Rates
+          </h1>
+          <p className="mt-1 text-sm text-slate-600">{fmtStay(stay)}</p>
+        </div>
+        <Link href="/" className="btn-outline text-xs">
+          Back to Stays Overview
+        </Link>
+      </div>
+
+      <details className="card mb-6 p-4 md:p-5" open>
+        <summary className="cursor-pointer list-none font-semibold text-brand">
+          {fmtStay(stay)} <span className="text-sm text-accent-dark">(modify dates or guests)</span>
+        </summary>
+        <div className="mt-4">
+          <BookingForm compact initial={stay} />
+        </div>
       </details>
-      {rooms.length ? <RoomResults properties={properties.map(({ id, name, propertyType }) => ({ id, name, propertyType }))} rooms={rooms} stay={stay} nights={nightsBetween(stay.checkIn, stay.checkOut)} />
-        : <StateMessage title="No rooms available" body="Nothing is available for these dates and guests. Try different dates." />}
+
+      {rooms.length > 0 ? (
+        <RoomResults
+          properties={properties.map(({ id, name, propertyType }) => ({ id, name, propertyType }))}
+          rooms={rooms}
+          stay={stay}
+          nights={nightsBetween(stay.checkIn, stay.checkOut)}
+        />
+      ) : (
+        <div className="card p-8 text-center sm:p-12">
+          <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-brand-light text-brand">
+            <IconBed size={26} />
+          </span>
+          <h2 className="mt-4 font-display text-xl font-bold text-slate-900">
+            No rooms open for these dates yet
+          </h2>
+          <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-slate-600">
+            Try adjusting your check-in or check-out dates above, or contact {site.name} directly for seasonal availability and custom stay requests.
+          </p>
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+            {telHref && hotline && (
+              <a href={telHref} className="btn-accent">
+                <IconPhone size={15} />
+                <span>Call {hotline}</span>
+              </a>
+            )}
+            <Link href="/contact" className="btn-brand">
+              <span>Contact Reservations</span>
+              <IconArrowRight size={15} />
+            </Link>
+            <Link href="/" className="btn-outline">
+              <span>Explore Property Overview</span>
+            </Link>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
