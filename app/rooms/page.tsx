@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getProperties, searchRooms } from "@/lib/hotel";
+import { tr } from "@/lib/i18n";
 import { getSite } from "@/lib/site";
 import { parseStay, fmtStay, nightsBetween } from "@/lib/stay";
 import { BookingForm } from "@/components/BookingForm";
@@ -21,6 +22,7 @@ export default async function RoomsPage({
     searchRooms(stay).catch(() => []),
     getProperties().catch(() => []),
   ]);
+  const locale = site.locale;
   const hotline = site.contact.hotline || site.contact.phone;
   const telHref = hotline ? `tel:${hotline.replace(/[^+0-9]/g, "")}` : null;
 
@@ -30,21 +32,24 @@ export default async function RoomsPage({
         <div>
           <p className="section-eyebrow">
             <IconBed size={14} />
-            <span>Live Availability</span>
+            <span>{tr(locale, "Live Availability", "লাইভ প্রাপ্যতা")}</span>
           </p>
           <h1 className="mt-2 font-display text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
-            Rooms &amp; Rates
+            {tr(locale, "Rooms & Rates", "রুম ও ভাড়া")}
           </h1>
           <p className="mt-1 text-sm text-slate-600">{fmtStay(stay)}</p>
         </div>
         <Link href="/" className="btn-outline text-xs">
-          Back to Stays Overview
+          {tr(locale, "Back to Stays Overview", "হোটেল হোমে ফিরুন")}
         </Link>
       </div>
 
       <details className="card mb-6 p-4 md:p-5" open>
         <summary className="cursor-pointer list-none font-semibold text-brand">
-          {fmtStay(stay)} <span className="text-sm text-accent-dark">(modify dates or guests)</span>
+          {fmtStay(stay)}{" "}
+          <span className="text-sm text-accent-dark">
+            ({tr(locale, "modify dates or guests", "তারিখ বা অতিথি পরিবর্তন")})
+          </span>
         </summary>
         <div className="mt-4">
           <BookingForm compact initial={stay} />
@@ -64,24 +69,28 @@ export default async function RoomsPage({
             <IconBed size={26} />
           </span>
           <h2 className="mt-4 font-display text-xl font-bold text-slate-900">
-            No rooms open for these dates yet
+            {tr(locale, "No rooms open for these dates yet", "এই তারিখে কোনো খালি রুম পাওয়া যায়নি")}
           </h2>
           <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-slate-600">
-            Try adjusting your check-in or check-out dates above, or contact {site.name} directly for seasonal availability and custom stay requests.
+            {tr(
+              locale,
+              `Try adjusting your check-in or check-out dates above, or contact ${site.name} directly for seasonal availability and custom stay requests.`,
+              `উপরে চেক-ইন বা চেক-আউট তারিখ পরিবর্তন করে আবার খুঁজুন অথবা বিশেষ বুকিংয়ের জন্য সরাসরি ${site.name}-এর সাথে যোগাযোগ করুন।`,
+            )}
           </p>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
             {telHref && hotline && (
               <a href={telHref} className="btn-accent">
                 <IconPhone size={15} />
-                <span>Call {hotline}</span>
+                <span>{tr(locale, `Call ${hotline}`, `কল করুন ${hotline}`)}</span>
               </a>
             )}
             <Link href="/contact" className="btn-brand">
-              <span>Contact Reservations</span>
+              <span>{tr(locale, "Contact Reservations", "রিজার্ভেশনে যোগাযোগ")}</span>
               <IconArrowRight size={15} />
             </Link>
             <Link href="/" className="btn-outline">
-              <span>Explore Property Overview</span>
+              <span>{tr(locale, "Explore Property Overview", "মূল পাতায় ফিরুন")}</span>
             </Link>
           </div>
         </div>

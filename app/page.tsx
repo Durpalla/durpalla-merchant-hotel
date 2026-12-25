@@ -18,6 +18,7 @@ import {
   IconStar,
   IconTag,
 } from "@/components/Icons";
+import { fmtDateLocale, fmtDigits, tr } from "@/lib/i18n";
 import { taka } from "@/lib/merchant";
 import { getHome, getOffers, getSite, type Offer } from "@/lib/site";
 import { featuredRooms, getContent, getProperties } from "@/lib/hotel";
@@ -31,7 +32,7 @@ const defaultGallery = [
   imageRoot + "/img/pool.jpg",
   imageRoot + "/img/rest.jpg",
 ];
-const defaultFacilities = [
+const defaultFacilitiesEn = [
   "High-Speed Wi-Fi",
   "24/7 Front Desk",
   "Air-Conditioned Rooms",
@@ -41,13 +42,16 @@ const defaultFacilities = [
   "Instant Digital Voucher",
   "Dedicated Concierge Support",
 ];
-
-function formatDate(iso?: string | null): string {
-  if (!iso) return "";
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "";
-  return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" }).format(d);
-}
+const defaultFacilitiesBn = [
+  "হাই-স্পিড ওয়াই-ফাই",
+  "২৪/৭ ফ্রন্ট ডেস্ক",
+  "শীতাতপ নিয়ন্ত্রিত রুম",
+  "দৈনিক হাউসকিপিং",
+  "কমপ্লিমেন্টারি বিশুদ্ধ পানি",
+  "নিরাপদ পার্কিং",
+  "তাৎক্ষণিক ডিজিটাল ভাউচার",
+  "সার্বক্ষণিক অতিথি সহায়তা",
+];
 
 export default async function Home() {
   const [merchant, home, properties, content, fetchedOffers] = await Promise.all([
@@ -57,10 +61,11 @@ export default async function Home() {
     getContent(),
     getOffers().catch(() => [] as Offer[]),
   ]);
+  const locale = merchant.locale;
   const rooms = featuredRooms(home);
   const hotel = properties[0];
   const configuredFacilities = [...new Set(properties.flatMap((p) => p.facilities))];
-  const facilities = configuredFacilities.length > 0 ? configuredFacilities : defaultFacilities;
+  const facilities = configuredFacilities.length > 0 ? configuredFacilities : locale === "bn" ? defaultFacilitiesBn : defaultFacilitiesEn;
   const configuredGallery = [...new Set([...merchant.banners.map((b) => b.image), ...properties.flatMap((p) => p.images)])];
   const gallery = configuredGallery.length > 0 ? configuredGallery : defaultGallery;
   const address = merchant.contact.address || hotel?.address;
@@ -73,69 +78,73 @@ export default async function Home() {
   const trustStats = [
     {
       icon: IconBed,
-      value: rooms.length > 0 ? String(rooms.length) : "Curated",
-      label: rooms.length === 1 ? "Room Category" : "Room Categories",
+      value: rooms.length > 0 ? fmtDigits(rooms.length, locale) : tr(locale, "Curated", "নির্বাচিত"),
+      label: tr(locale, rooms.length === 1 ? "Room Category" : "Room Categories", "রুম ক্যাটাগরি"),
     },
     {
       icon: IconStar,
-      value: reviewStats.average != null ? `${reviewStats.average}/5` : "Top Rated",
-      label: reviewStats.count > 0 ? `${reviewStats.count.toLocaleString()} Verified Reviews` : "Hospitality Standard",
+      value: reviewStats.average != null ? `${fmtDigits(reviewStats.average, locale)}/${fmtDigits(5, locale)}` : tr(locale, "Top Rated", "শীর্ষ মান"),
+      label: reviewStats.count > 0
+        ? tr(locale, `${reviewStats.count.toLocaleString()} Verified Reviews`, `${fmtDigits(reviewStats.count, locale)}টি যাচাইকৃত রিভিউ`)
+        : tr(locale, "Hospitality Standard", "আন্তরিক আতিথেয়তা"),
     },
     {
       icon: IconClock,
-      value: hotel?.checkIn ? hotel.checkIn : "Flexible",
-      label: hotel?.checkOut ? `Check-in · Out ${hotel.checkOut}` : "Seamless Check-In",
+      value: hotel?.checkIn ? hotel.checkIn : tr(locale, "Flexible", "সহজ"),
+      label: hotel?.checkOut
+        ? tr(locale, `Check-in · Out ${hotel.checkOut}`, `চেক-ইন · চেক-আউট ${hotel.checkOut}`)
+        : tr(locale, "Seamless Check-In", "ঝামেলামুক্ত চেক-ইন"),
     },
     {
       icon: IconShieldCheck,
-      value: "Best Rate",
-      label: "Direct Property Booking",
+      value: tr(locale, "Best Rate", "সেরা ভাড়া"),
+      label: tr(locale, "Direct Property Booking", "সরাসরি হোটেল বুকিং"),
     },
   ];
 
   const staySteps = [
     {
-      step: "01",
+      step: fmtDigits("01", locale),
       icon: IconCalendar,
-      title: "Select Your Dates & Guests",
-      body: "Enter check-in, check-out, and guest count to see real-time room availability and direct nightly rates.",
+      title: tr(locale, "Select Your Dates & Guests", "তারিখ ও অতিথি সংখ্যা নির্বাচন করুন"),
+      body: tr(locale, "Enter check-in, check-out, and guest count to see real-time room availability and direct nightly rates.", "চেক-ইন, চেক-আউট ও অতিথি সংখ্যা দিয়ে রিয়েল-টাইম রুম প্রাপ্যতা ও ভাড়া দেখুন।"),
     },
     {
-      step: "02",
+      step: fmtDigits("02", locale),
       icon: IconBed,
-      title: "Choose Your Room or Suite",
-      body: "Compare room categories, bedding options, and included amenities with full pricing transparency.",
+      title: tr(locale, "Choose Your Room or Suite", "আপনার পছন্দের রুম বা স্যুট বাছুন"),
+      body: tr(locale, "Compare room categories, bedding options, and included amenities with full pricing transparency.", "রুমের ধরন, বিছানা ও সুবিধাসমূহ স্বচ্ছ ভাড়াসহ তুলনা করুন।"),
     },
     {
-      step: "03",
+      step: fmtDigits("03", locale),
       icon: IconKey,
-      title: "Instant Confirmation & Check-In",
-      body: "Pay securely online and receive your official booking voucher and PDF invoice straight to your inbox.",
+      title: tr(locale, "Instant Confirmation & Check-In", "তাৎক্ষণিক নিশ্চিতকরণ ও চেক-ইন"),
+      body: tr(locale, "Pay securely online and receive your official booking voucher and PDF invoice straight to your inbox.", "অনলাইনে নিরাপদ পেমেন্ট করে ইমেইলে তাৎক্ষণিক বুকিং ভাউচার ও পিডিএফ ইনভয়েস পান।"),
     },
   ];
 
   const pillars = [
     {
       icon: IconShieldCheck,
-      title: "Best Direct Rate",
-      body: `Reserve directly with ${merchant.name} for official nightly tariffs, transparent taxes, and no middleman markups.`,
+      title: tr(locale, "Best Direct Rate", "সরাসরি সেরা ভাড়া"),
+      body: tr(locale, `Reserve directly with ${merchant.name} for official nightly tariffs, transparent taxes, and no middleman markups.`, `কোনো বাড়তি কমিশন ছাড়াই সরাসরি ${merchant.name}-এর অফিশিয়াল ভাড়ায় রুম বুক করুন।`),
     },
     {
       icon: IconBed,
-      title: "Curated Comfort & Cleanliness",
-      body: "Every room and suite is prepared to high hospitality standards for restful leisure or business stays.",
+      title: tr(locale, "Curated Comfort & Cleanliness", "পরিচ্ছন্নতা ও আরাম"),
+      body: tr(locale, "Every room and suite is prepared to high hospitality standards for restful leisure or business stays.", "অবকাশ বা ব্যবসায়িক সফরে প্রশান্তিময় অবস্থানের জন্য প্রতিটি রুম উচ্চমান বজায় রেখে প্রস্তুত।"),
     },
     {
       icon: IconKey,
-      title: "Instant Digital Voucher",
-      body: "Walk straight to reception with your confirmed booking reference and downloadable PDF invoice.",
+      title: tr(locale, "Instant Digital Voucher", "তাৎক্ষণিক ডিজিটাল ভাউচার"),
+      body: tr(locale, "Walk straight to reception with your confirmed booking reference and downloadable PDF invoice.", "বুকিং রেফারেন্স ও পিডিএফ ইনভয়েস নিয়ে সরাসরি রিসেপশনে দ্রুত চেক-ইন করুন।"),
     },
     {
       icon: IconPhone,
-      title: "Warm Concierge Support",
+      title: tr(locale, "Warm Concierge Support", "আন্তরিক অতিথি সহায়তা"),
       body: hotline
-        ? `Special requests, airport transfers, or early check-in? Call reception at ${hotline}.`
-        : "Our front desk team is happy to assist with room preferences, family stays, and event arrangements.",
+        ? tr(locale, `Special requests, airport transfers, or early check-in? Call reception at ${hotline}.`, `বিশেষ অনুরোধ, এয়ারপোর্ট ট্রান্সফার বা আর্লি চেক-ইনের জন্য কল করুন: ${hotline}।`)
+        : tr(locale, "Our front desk team is happy to assist with room preferences, family stays, and event arrangements.", "রুম পছন্দ, পারিবারিক অবস্থান ও ইভেন্ট আয়োজনের জন্য আমাদের ফ্রন্ট ডেস্ক সর্বদা প্রস্তুত।"),
     },
   ];
 
@@ -156,7 +165,6 @@ export default async function Home() {
         <BookingForm />
       </div>
 
-      {/* Trust & Metrics Strip */}
       <div className="mx-auto mt-6 max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="card-elevated grid grid-cols-2 divide-y divide-slate-100 overflow-hidden sm:divide-x sm:divide-y-0 lg:grid-cols-4">
           {trustStats.map((s) => {
@@ -183,14 +191,14 @@ export default async function Home() {
           <div>
             <p className="section-eyebrow">
               <IconBed size={14} />
-              <span>Accommodations</span>
+              <span>{tr(locale, "Accommodations", "আবাসন")}</span>
             </p>
             <h2 className="mt-2 font-display text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
-              Signature Rooms &amp; Suites
+              {tr(locale, "Signature Rooms & Suites", "বিশেষ রুম ও স্যুটসমূহ")}
             </h2>
           </div>
           <Link href="/rooms" className="inline-flex items-center gap-1.5 text-sm font-bold text-brand hover:text-brand-dark">
-            <span>Check live room availability</span>
+            <span>{tr(locale, "Check live room availability", "খালি রুম দেখুন")}</span>
             <IconArrowRight size={15} />
           </Link>
         </div>
@@ -220,10 +228,10 @@ export default async function Home() {
                   </div>
                   <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
                     <p className="font-display text-lg font-extrabold text-accent-dark">
-                      {taka(r.basePrice)} <span className="text-xs font-semibold text-slate-500">/ night</span>
+                      {taka(r.basePrice)} <span className="text-xs font-semibold text-slate-500">{tr(locale, "/ night", "/ রাত")}</span>
                     </p>
                     <span className="inline-flex items-center gap-1 text-xs font-bold text-brand">
-                      <span>View room</span>
+                      <span>{tr(locale, "View room", "রুম দেখুন")}</span>
                       <IconArrowRight size={13} />
                     </span>
                   </div>
@@ -235,19 +243,23 @@ export default async function Home() {
           <div className="card mt-8 flex flex-col items-start justify-between gap-6 p-6 sm:flex-row sm:items-center sm:p-8">
             <div className="max-w-xl">
               <h3 className="font-display text-lg font-bold text-slate-900">
-                Search live dates or inquire for seasonal room packages
+                {tr(locale, "Search live dates or inquire for seasonal room packages", "তারিখ অনুযায়ী রুম খুঁজুন বা মৌসুমি প্যাকেজ জানুন")}
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                Use the availability bar above to check open rooms for your check-in and check-out dates, or contact {merchant.name} directly for tailored group and family stays.
+                {tr(
+                  locale,
+                  `Use the availability bar above to check open rooms for your check-in and check-out dates, or contact ${merchant.name} directly for tailored group and family stays.`,
+                  `উপরে চেক-ইন ও চেক-আউট তারিখ দিয়ে খালি রুম দেখুন অথবা পারিবারিক ও গ্রুপ বুকিংয়ের জন্য সরাসরি ${merchant.name}-এর সাথে যোগাযোগ করুন।`,
+                )}
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-3">
               <Link href="/rooms" className="btn-accent">
-                <span>Browse Availability</span>
+                <span>{tr(locale, "Browse Availability", "খালি রুম দেখুন")}</span>
                 <IconArrowRight size={15} />
               </Link>
               <Link href="/contact" className="btn-outline">
-                <span>Inquire Now</span>
+                <span>{tr(locale, "Inquire Now", "যোগাযোগ করুন")}</span>
               </Link>
             </div>
           </div>
@@ -257,10 +269,10 @@ export default async function Home() {
       <section id="amenities" className="scroll-mt-20 bg-gradient-to-br from-brand-dark via-brand to-brand-dark py-16 text-white">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <p className="text-xs font-bold uppercase tracking-[0.16em] text-amber-300">
-            {configuredFacilities.length > 0 ? "Property Facilities" : "Hospitality Essentials"}
+            {configuredFacilities.length > 0 ? tr(locale, "Property Facilities", "হোটেল সুবিধাসমূহ") : tr(locale, "Hospitality Essentials", "আতিথেয়তা সুবিধাসমূহ")}
           </p>
           <h2 className="mt-2 font-display text-2xl font-extrabold md:text-3xl">
-            Amenities Crafted for Your Comfort
+            {tr(locale, "Amenities Crafted for Your Comfort", "আপনার আরামের জন্য আধুনিক সুবিধাসমূহ")}
           </h2>
           <ul className="mt-7 flex flex-wrap gap-2.5 text-sm">
             {facilities.map((f) => (
@@ -275,25 +287,24 @@ export default async function Home() {
       <section id="gallery" className="mx-auto max-w-7xl scroll-mt-20 px-4 py-14 sm:px-6 lg:px-8">
         <p className="section-eyebrow">
           <IconCamera size={14} />
-          <span>Visual Tour</span>
+          <span>{tr(locale, "Visual Tour", "ফটো গ্যালারি")}</span>
         </p>
         <h2 className="mt-2 font-display text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
-          Property Gallery
+          {tr(locale, "Property Gallery", "আমাদের গ্যালারি")}
         </h2>
         <div className="mt-6">
           <Gallery images={gallery} alt={`${merchant.name} photo`} />
         </div>
       </section>
 
-      {/* How Booking Works */}
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
           <p className="section-eyebrow">
             <IconSparkles size={14} />
-            <span>Effortless Stays</span>
+            <span>{tr(locale, "Effortless Stays", "সহজ বুকিং")}</span>
           </p>
           <h2 className="mt-2 font-display text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
-            How Direct Room Booking Works
+            {tr(locale, "How Direct Room Booking Works", "সরাসরি রুম বুকিং যেভাবে কাজ করে")}
           </h2>
         </div>
         <div className="mt-8 grid gap-5 md:grid-cols-3">
@@ -319,10 +330,10 @@ export default async function Home() {
         <section id="offers" className="mx-auto max-w-7xl scroll-mt-20 px-4 py-14 sm:px-6 lg:px-8">
           <p className="section-eyebrow">
             <IconTag size={14} />
-            <span>Seasonal Packages</span>
+            <span>{tr(locale, "Seasonal Packages", "বিশেষ প্যাকেজ")}</span>
           </p>
           <h2 className="mt-2 font-display text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
-            Exclusive Stay Offers
+            {tr(locale, "Exclusive Stay Offers", "বিশেষ ছাড় ও অফার")}
           </h2>
           <div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {offers.map((offer) => (
@@ -339,10 +350,12 @@ export default async function Home() {
                   <div className="flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1 rounded-full bg-accent/10 px-3 py-1 text-xs font-bold text-accent-dark">
                       <IconTag size={12} />
-                      <span>Promo</span>
+                      <span>{tr(locale, "Promo", "প্রোমো")}</span>
                     </span>
                     {offer.endsAt && (
-                      <span className="text-xs font-medium text-slate-500">Valid until {formatDate(offer.endsAt)}</span>
+                      <span className="text-xs font-medium text-slate-500">
+                        {tr(locale, "Valid until", "মেয়াদ")} {fmtDateLocale(offer.endsAt, locale)}
+                      </span>
                     )}
                   </div>
                   <h3 className="mt-3 font-display text-lg font-bold text-slate-900">{offer.title}</h3>
@@ -352,7 +365,7 @@ export default async function Home() {
                 </div>
                 {offer.code && (
                   <div className="flex items-center justify-between rounded-xl border border-dashed border-brand/40 bg-brand-light/60 px-3.5 py-2.5">
-                    <span className="text-xs font-semibold uppercase tracking-wider text-slate-600">Code</span>
+                    <span className="text-xs font-semibold uppercase tracking-wider text-slate-600">{tr(locale, "Code", "কোড")}</span>
                     <code className="font-mono text-sm font-extrabold tracking-wider text-brand-dark">{offer.code}</code>
                   </div>
                 )}
@@ -364,27 +377,25 @@ export default async function Home() {
 
       {reviews.length > 0 && (
         <section id="reviews" className="mx-auto max-w-7xl scroll-mt-20 px-4 py-14 sm:px-6 lg:px-8">
-          <div className="flex flex-wrap items-center gap-3">
-            <div>
-              <p className="section-eyebrow">
-                <IconStar size={14} />
-                <span>Verified Guests</span>
-              </p>
-              <div className="mt-2 flex flex-wrap items-center gap-3">
-                <h2 className="font-display text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
-                  Guest Reviews
-                </h2>
-                {reviewStats.average != null && (
-                  <span className="rounded-xl bg-brand px-3 py-1 font-display text-base font-extrabold text-white">
-                    {reviewStats.average}/5
-                  </span>
-                )}
-                {reviewStats.count > 0 && (
-                  <span className="text-sm font-medium text-slate-500">
-                    {reviewStats.count.toLocaleString()} verified review{reviewStats.count === 1 ? "" : "s"}
-                  </span>
-                )}
-              </div>
+          <div>
+            <p className="section-eyebrow">
+              <IconStar size={14} />
+              <span>{tr(locale, "Verified Guests", "যাচাইকৃত অতিথি")}</span>
+            </p>
+            <div className="mt-2 flex flex-wrap items-center gap-3">
+              <h2 className="font-display text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+                {tr(locale, "Guest Reviews", "অতিথিদের মতামত")}
+              </h2>
+              {reviewStats.average != null && (
+                <span className="rounded-xl bg-brand px-3 py-1 font-display text-base font-extrabold text-white">
+                  {fmtDigits(reviewStats.average, locale)}/{fmtDigits(5, locale)}
+                </span>
+              )}
+              {reviewStats.count > 0 && (
+                <span className="text-sm font-medium text-slate-500">
+                  {tr(locale, `${reviewStats.count.toLocaleString()} verified review${reviewStats.count === 1 ? "" : "s"}`, `${fmtDigits(reviewStats.count, locale)}টি যাচাইকৃত রিভিউ`)}
+                </span>
+              )}
             </div>
           </div>
           <div className="mt-8 grid gap-5 md:grid-cols-3">
@@ -398,7 +409,7 @@ export default async function Home() {
                   {r.text && <blockquote className="mt-3 text-sm leading-relaxed text-slate-600">&ldquo;{r.text}&rdquo;</blockquote>}
                 </div>
                 <figcaption className="mt-4 border-t border-slate-100 pt-3">
-                  <p className="font-display text-sm font-bold text-slate-900">{r.author || "Verified Guest"}</p>
+                  <p className="font-display text-sm font-bold text-slate-900">{r.author || tr(locale, "Verified Guest", "অতিথি")}</p>
                   {properties.length > 1 && r.hotelName && <p className="text-xs text-slate-500">{r.hotelName}</p>}
                 </figcaption>
               </figure>
@@ -407,15 +418,14 @@ export default async function Home() {
         </section>
       )}
 
-      {/* Why Stay With Us */}
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
           <p className="section-eyebrow">
             <IconShieldCheck size={14} />
-            <span>The {merchant.shortName} Standard</span>
+            <span>{tr(locale, `The ${merchant.shortName} Standard`, `${merchant.shortName}-এর মান`)}</span>
           </p>
           <h2 className="mt-2 font-display text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
-            Why Stay With {merchant.name}
+            {tr(locale, `Why Stay With ${merchant.name}`, `কেন ${merchant.name}-এ থাকবেন`)}
           </h2>
         </div>
         <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -439,9 +449,11 @@ export default async function Home() {
           <div className="p-6 md:p-8">
             <p className="section-eyebrow">
               <IconMapPin size={14} />
-              <span>Finding Us</span>
+              <span>{tr(locale, "Finding Us", "অবস্থান")}</span>
             </p>
-            <h2 className="mt-2 font-display text-2xl font-extrabold text-slate-900">Location &amp; Reservations</h2>
+            <h2 className="mt-2 font-display text-2xl font-extrabold text-slate-900">
+              {tr(locale, "Location & Reservations", "অবস্থান ও রিজার্ভেশন")}
+            </h2>
             {address && <p className="mt-3 text-sm leading-relaxed text-slate-600">{address}</p>}
             {highlights.length > 0 && (
               <ul className="mt-5 space-y-2 text-sm text-slate-700">
@@ -455,14 +467,15 @@ export default async function Home() {
             )}
             {(hotline || merchant.contact.email) && (
               <div className="mt-6 rounded-xl bg-slate-50 p-4 text-sm text-slate-700">
-                <p className="font-bold text-slate-900">Reservations Desk</p>
+                <p className="font-bold text-slate-900">{tr(locale, "Reservations Desk", "রিজার্ভেশন ডেস্ক")}</p>
                 {hotline && <p className="mt-1">{hotline}</p>}
                 {merchant.contact.email && <p className="text-slate-600">{merchant.contact.email}</p>}
               </div>
             )}
             {hotel?.checkIn && (
               <p className="mt-4 text-xs font-semibold text-slate-500">
-                Check-in from {hotel.checkIn}{hotel.checkOut ? ` · Check-out until ${hotel.checkOut}` : ""}
+                {tr(locale, `Check-in from ${hotel.checkIn}`, `চেক-ইন ${hotel.checkIn} থেকে`)}
+                {hotel.checkOut ? tr(locale, ` · Check-out until ${hotel.checkOut}`, ` · চেক-আউট ${hotel.checkOut} পর্যন্ত`) : ""}
               </p>
             )}
           </div>
@@ -470,89 +483,38 @@ export default async function Home() {
         </div>
       </section>
 
-      {(merchant.apps.appStore || merchant.apps.googlePlay) && (
-        <section id="app" className="mx-auto max-w-7xl scroll-mt-20 px-4 pb-14 sm:px-6 lg:px-8">
-          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-dark to-brand p-8 text-white md:p-14">
-            <div className="grid items-center gap-10 md:grid-cols-[1.4fr_1fr]">
-              <div>
-                <p className="text-xs font-bold uppercase tracking-[0.16em] text-amber-300">Get the app</p>
-                <h2 className="mt-2 font-display text-2xl font-extrabold md:text-4xl">
-                  Book faster with the {merchant.name} app
-                </h2>
-                <ul className="mt-5 space-y-2 text-sm text-white/85 sm:text-base">
-                  <li>Mobile check-in &amp; digital room voucher</li>
-                  <li>Room service &amp; guest requests from your phone</li>
-                  <li>App-only rates with bKash, Nagad &amp; card payments</li>
-                </ul>
-                <div className="mt-7 flex flex-wrap items-center gap-4">
-                  {merchant.apps.appStore && (
-                    <a href={merchant.apps.appStore} className="flex items-center gap-2 rounded-xl bg-black px-4 py-2.5 ring-1 ring-white/20" aria-label="Download on the App Store">
-                      <span className="leading-tight"><span className="block text-[10px]">Download on the</span><span className="font-semibold">App Store</span></span>
-                    </a>
-                  )}
-                  {merchant.apps.googlePlay && (
-                    <a href={merchant.apps.googlePlay} className="flex items-center gap-2 rounded-xl bg-black px-4 py-2.5 ring-1 ring-white/20" aria-label="Get it on Google Play">
-                      <span className="text-xl" aria-hidden>▶</span><span className="leading-tight"><span className="block text-[10px]">GET IT ON</span><span className="font-semibold">Google Play</span></span>
-                    </a>
-                  )}
-                </div>
-              </div>
-              <div className="mx-auto hidden w-56 rounded-[2.2rem] border-[7px] border-slate-900 bg-white p-2 text-slate-900 shadow-2xl md:block">
-                <div className="rounded-[1.6rem] bg-slate-50 p-3">
-                  <div className="mb-2 flex items-center gap-1.5 text-xs font-bold text-brand">
-                    <span className="rounded bg-brand px-1 text-[9px] text-white">{merchant.logo.text}</span>
-                    {merchant.shortName}
-                  </div>
-                  <div className="relative h-24 overflow-hidden rounded-xl">
-                    <Image src={imageRoot + "/img/pool.jpg"} alt="" fill sizes="200px" className="object-cover" />
-                  </div>
-                  <div className="mt-2 space-y-1.5 text-[10px]">
-                    <div className="rounded-lg bg-white p-2 shadow-sm"><span className="text-slate-400">CHECK-IN</span><br /><b>Pick your dates</b></div>
-                    <div className="rounded-lg bg-white p-2 shadow-sm"><span className="text-slate-400">GUESTS</span><br /><b>2 Adults · 1 Room</b></div>
-                    <div className="rounded-lg bg-accent p-2 text-center font-bold text-white">Search</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* Group Stays, Events & Retreats CTA Band */}
       <section className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
         <div className="relative isolate overflow-hidden rounded-3xl bg-gradient-to-br from-brand-dark via-brand to-brand-dark px-6 py-10 text-white shadow-xl sm:px-10 md:px-14 md:py-14">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-24 -top-24 size-80 rounded-full bg-accent/25 blur-3xl"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -bottom-24 left-1/3 size-72 rounded-full bg-white/10 blur-3xl"
-          />
+          <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 size-80 rounded-full bg-accent/25 blur-3xl" />
+          <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 left-1/3 size-72 rounded-full bg-white/10 blur-3xl" />
           <div className="relative flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-center">
             <div className="max-w-2xl">
               <p className="text-xs font-bold uppercase tracking-[0.16em] text-amber-300">
-                Group Stays &amp; Corporate Retreats
+                {tr(locale, "Group Stays & Corporate Retreats", "গ্রুপ অবস্থান ও কর্পোরেট রিট্রিট")}
               </p>
               <h2 className="mt-2 font-display text-2xl font-extrabold leading-tight sm:text-3xl md:text-4xl">
-                Planning a family celebration, conference, or group booking?
+                {tr(locale, "Planning a family celebration, conference, or group booking?", "পারিবারিক অনুষ্ঠান, কনফারেন্স বা গ্রুপ রুম বুকিংয়ের পরিকল্পনা করছেন?")}
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-white/85 sm:text-base">
-                Speak directly with our hospitality team at {merchant.name} for multi-room blocks, conference venues, and tailored stay packages.
+                {tr(
+                  locale,
+                  `Speak directly with our hospitality team at ${merchant.name} for multi-room blocks, conference venues, and tailored stay packages.`,
+                  `একাধিক রুম বুকিং, কনফারেন্স ভেন্যু ও বিশেষ প্যাকেজের জন্য সরাসরি ${merchant.name}-এর সাথে কথা বলুন।`,
+                )}
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-3">
               {telHref && hotline && (
                 <a href={telHref} className="btn-accent px-6 py-3">
                   <IconPhone size={16} />
-                  <span>Call {hotline}</span>
+                  <span>{tr(locale, `Call ${hotline}`, `কল করুন ${hotline}`)}</span>
                 </a>
               )}
               <Link
                 href="/contact"
                 className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-6 py-3 text-sm font-semibold text-white backdrop-blur-md transition hover:bg-white/20"
               >
-                <span>Contact Us</span>
+                <span>{tr(locale, "Contact Us", "যোগাযোগ করুন")}</span>
                 <IconArrowRight size={15} />
               </Link>
             </div>

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useSite } from "@/lib/site-context";
+import { tr } from "@/lib/i18n";
 import { IconArrowRight, IconBed, IconChevronLeft, IconChevronRight, IconPhone } from "./Icons";
 
 const imageRoot = process.env.NEXT_PUBLIC_SHARED_SITE === "1" ? "/hotel" : "";
@@ -11,7 +12,7 @@ export function StorefrontBanner({
   badgeText,
   fallbackSubtitle,
   ctaHref,
-  ctaLabel = "Browse Rooms",
+  ctaLabel,
 }: {
   compact?: boolean;
   service?: string;
@@ -21,7 +22,7 @@ export function StorefrontBanner({
   ctaHref?: string;
   ctaLabel?: string;
 }) {
-  const { banners, name, tagline, heroImage, contact } = useSite();
+  const { banners, name, tagline, heroImage, contact, locale } = useSite();
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [failedImages, setFailedImages] = useState<string[]>([]);
@@ -38,14 +39,19 @@ export function StorefrontBanner({
   }, [count, paused]);
 
   const bgImage = slide?.image ?? heroImage ?? fallbackImage ?? `${imageRoot}/img/resort.jpg`;
-  const heading = slide?.title || tagline || `Welcome to ${name}`;
+  const heading = slide?.title || tagline || tr(locale, `Welcome to ${name}`, `${name}-এ স্বাগতম`);
   const subcopy =
     slide?.subtitle ||
     fallbackSubtitle ||
-    "Handcrafted hospitality, transparent nightly rates, and instant direct confirmation for your next stay.";
+    tr(
+      locale,
+      "Handcrafted hospitality, transparent nightly rates, and instant direct confirmation for your next stay.",
+      "আন্তরিক আতিথেয়তা, স্বচ্ছ রাত্রিকালীন ভাড়া এবং তাৎক্ষণিক সরাসরি রুম বুকিং নিশ্চিতকরণ।",
+    );
   const slideLink = slide?.link && /^https:\/\//i.test(slide.link) ? slide.link : null;
   const hotline = contact.hotline || contact.phone;
   const telHref = hotline ? `tel:${hotline.replace(/[^+0-9]/g, "")}` : null;
+  const buttonLabel = ctaLabel || tr(locale, "Browse Rooms", "রুম দেখুন");
 
   return (
     <section aria-label="Highlights" className="relative isolate overflow-hidden bg-brand-dark text-white">
@@ -73,7 +79,7 @@ export function StorefrontBanner({
             <span>{badgeText || name}</span>
           </p>
 
-          <h1 className="mt-5 break-words font-display text-3xl font-extrabold leading-[1.12] tracking-tight text-white sm:text-5xl lg:text-[3.5rem]">
+          <h1 className="mt-5 break-words font-display text-3xl font-extrabold leading-[1.15] tracking-tight text-white sm:text-5xl lg:text-[3.5rem]">
             {heading}
           </h1>
 
@@ -93,12 +99,12 @@ export function StorefrontBanner({
                   onFocus={() => setPaused(true)}
                   className="btn-accent px-6 py-3 text-sm"
                 >
-                  <span>Learn more</span>
+                  <span>{tr(locale, "Learn more", "বিস্তারিত দেখুন")}</span>
                   <IconArrowRight size={16} />
                 </a>
               ) : ctaHref ? (
                 <a href={ctaHref} className="btn-accent px-6 py-3 text-sm">
-                  <span>{ctaLabel}</span>
+                  <span>{buttonLabel}</span>
                   <IconArrowRight size={16} />
                 </a>
               ) : null}
@@ -109,7 +115,7 @@ export function StorefrontBanner({
                   className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-5 py-3 text-sm font-semibold text-white backdrop-blur-md transition hover:bg-white/20"
                 >
                   <IconPhone size={15} />
-                  <span>Reservations Desk</span>
+                  <span>{tr(locale, "Reservations Desk", "রিজার্ভেশন ডেস্ক")}</span>
                 </a>
               )}
             </div>
@@ -140,7 +146,7 @@ export function StorefrontBanner({
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                aria-label="Previous banner"
+                aria-label={tr(locale, "Previous banner", "আগের ব্যানার")}
                 onClick={() => {
                   setPaused(true);
                   setIndex((currentIndex + count - 1) % count);
@@ -154,7 +160,7 @@ export function StorefrontBanner({
               </span>
               <button
                 type="button"
-                aria-label="Next banner"
+                aria-label={tr(locale, "Next banner", "পরের ব্যানার")}
                 onClick={() => {
                   setPaused(true);
                   setIndex((currentIndex + 1) % count);
@@ -168,7 +174,7 @@ export function StorefrontBanner({
                 onClick={() => setPaused((v) => !v)}
                 className="ml-1 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-md transition hover:bg-white/25"
               >
-                {paused ? "Play" : "Pause"}
+                {paused ? tr(locale, "Play", "চালু") : tr(locale, "Pause", "বিরতি")}
               </button>
             </div>
           </div>
