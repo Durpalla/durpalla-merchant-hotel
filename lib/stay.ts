@@ -1,4 +1,5 @@
 import type { SearchParams } from "./types";
+import { fmtDigits, type Locale } from "./i18n";
 
 type Raw = Record<string, string | string[] | undefined>;
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
@@ -24,5 +25,12 @@ export function stayQuery(s: SearchParams, extra: Record<string, string> = {}) {
 
 export const nightsBetween = (a: string, b: string) => Math.max(1, Math.round((new Date(b).getTime() - new Date(a).getTime()) / 86400000));
 
-export const fmtStay = (s: SearchParams) =>
-  `${new Date(s.checkIn).toLocaleDateString("en-GB", { day: "numeric", month: "short" })} – ${new Date(s.checkOut).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })} · ${s.adults + s.children} guest${s.adults + s.children > 1 ? "s" : ""} · ${s.rooms} room${s.rooms > 1 ? "s" : ""}`;
+export const fmtStay = (s: SearchParams, locale?: Locale | string) => {
+  const guests = s.adults + s.children;
+  if (locale === "bn") {
+    const start = new Intl.DateTimeFormat("bn-BD", { day: "numeric", month: "short" }).format(new Date(s.checkIn));
+    const end = new Intl.DateTimeFormat("bn-BD", { day: "numeric", month: "short", year: "numeric" }).format(new Date(s.checkOut));
+    return `${fmtDigits(start, "bn")} – ${fmtDigits(end, "bn")} · ${fmtDigits(guests, "bn")} অতিথি · ${fmtDigits(s.rooms, "bn")} রুম`;
+  }
+  return `${new Date(s.checkIn).toLocaleDateString("en-GB", { day: "numeric", month: "short" })} – ${new Date(s.checkOut).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })} · ${guests} guest${guests > 1 ? "s" : ""} · ${s.rooms} room${s.rooms > 1 ? "s" : ""}`;
+};
