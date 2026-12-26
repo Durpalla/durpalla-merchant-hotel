@@ -14,3 +14,7 @@ export function useSite(): MerchantConfig {
   if (!v) throw new Error("useSite() outside <SiteProvider>");
   return v;
 }
+
+export function useOptionalSite(): MerchantConfig | null {
+  return useContext(Ctx);
+}

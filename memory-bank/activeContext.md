@@ -17,6 +17,7 @@
 
 - 2026-12-25: Upgraded hotel storefront homepage (`Plus_Jakarta_Sans`, `StorefrontBanner`, `Icons.tsx`, `card-elevated`, `section-eyebrow`) with trust metrics strip, upgraded room/facilities/gallery/review/location sections, 3-step stay booking guide, exclusive offers, 4-pillar standard section, and group stays/events concierge CTA band. Guaranteed `#rooms`, `#amenities`, and `#gallery` sections always render (with hospitality defaults when merchant data is empty), polished `/rooms`, and added same-page smooth hash scrolling in `Header.tsx`. Verified with `npm run build`.
 - 2026-12-26: Added Bangla support with `SolaimanLipi` (`app/fonts/solaiman_lipi.ttf` from `durpalla-driver`), merchant default language (`default_locale`) + `dp_locale` cookie switcher (`EN | বাংলা`), and EN/BN translations across layout, header, service menu, footer, banner, booking form, homepage, and `/rooms`.
+- 2026-12-26: Completed full Bangla (`bn`) localization across all remaining public, booking, checkout, auth-gated account, policy, contact, error, and loading pages/components, plus locale-aware formatters (`taka`, `fmtStay`, `getCopy`, `toRoom`, `toView`, status/fee/policy/powered-by labels) and server-action/API error messages. Verified with `npm run build`.
 
 ## 2026-12-25 — Domain origin forwarding & auth input sanitization
 

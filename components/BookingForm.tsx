@@ -44,9 +44,9 @@ export function BookingForm({ initial, compact = false }: { initial?: Partial<St
     <div className="flex items-center justify-between py-2">
       <div><p className="text-sm font-semibold">{label}</p><p className="text-xs text-slate-500">{sub}</p></div>
       <div className="flex items-center gap-3">
-        <button type="button" aria-label={`Fewer ${label}`} disabled={v <= min} onClick={() => set(v - 1)} className="grid h-8 w-8 place-items-center rounded-full border text-brand disabled:opacity-30">−</button>
+        <button type="button" aria-label={tr(locale, `Fewer ${label}`, `${label} কমান`)} disabled={v <= min} onClick={() => set(v - 1)} className="grid h-8 w-8 place-items-center rounded-full border text-brand disabled:opacity-30">−</button>
         <span className="w-4 text-center font-semibold" aria-live="polite">{fmtDigits(v, locale)}</span>
-        <button type="button" aria-label={`More ${label}`} disabled={v >= max} onClick={() => set(v + 1)} className="grid h-8 w-8 place-items-center rounded-full border text-brand disabled:opacity-30">+</button>
+        <button type="button" aria-label={tr(locale, `More ${label}`, `${label} বাড়ান`)} disabled={v >= max} onClick={() => set(v + 1)} className="grid h-8 w-8 place-items-center rounded-full border text-brand disabled:opacity-30">+</button>
       </div>
     </div>
   );
@@ -71,7 +71,7 @@ export function BookingForm({ initial, compact = false }: { initial?: Partial<St
             {guestSummary}
           </button>
           {open && (
-            <div role="dialog" aria-label="Guests and rooms" className="absolute left-0 right-0 top-full z-30 mt-2 min-w-64 rounded-xl border bg-white p-4 shadow-xl">
+            <div role="dialog" aria-label={tr(locale, "Guests and rooms", "অতিথি ও রুম")} className="absolute left-0 right-0 top-full z-30 mt-2 min-w-64 rounded-xl border bg-white p-4 shadow-xl">
               {counter(tr(locale, "Adults", "প্রাপ্তবয়স্ক"), tr(locale, "Age 13+", "বয়স ১৩+"), adults, setAdults, 1, 12)}
               {counter(tr(locale, "Children", "শিশু"), tr(locale, "Age 0–12", "বয়স ০–১২"), children, setChildren, 0, 6)}
               {counter(tr(locale, "Rooms", "রুম"), tr(locale, "Max 3 guests each", "প্রতি রুমে সর্বোচ্চ ৩ জন"), rooms, setRooms, 1, 5)}

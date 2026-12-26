@@ -8,7 +8,10 @@ import { BookingForm } from "@/components/BookingForm";
 import { RoomResults } from "@/components/RoomResults";
 import { IconArrowRight, IconBed, IconPhone } from "@/components/Icons";
 
-export const metadata: Metadata = { title: "Rooms & rates" };
+export async function generateMetadata(): Promise<Metadata> {
+  const { locale } = await getSite();
+  return { title: tr(locale, "Rooms & rates", "রুম ও ভাড়া") };
+}
 
 /** GET hotel/availability (cached 60 s per tenant on the API, revalidated here every 60 s). */
 export default async function RoomsPage({
@@ -17,12 +20,12 @@ export default async function RoomsPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const stay = parseStay(await searchParams);
-  const [site, rooms, properties] = await Promise.all([
-    getSite(),
-    searchRooms(stay).catch(() => []),
+  const site = await getSite();
+  const locale = site.locale;
+  const [rooms, properties] = await Promise.all([
+    searchRooms(stay, locale).catch(() => []),
     getProperties().catch(() => []),
   ]);
-  const locale = site.locale;
   const hotline = site.contact.hotline || site.contact.phone;
   const telHref = hotline ? `tel:${hotline.replace(/[^+0-9]/g, "")}` : null;
 
@@ -37,7 +40,7 @@ export default async function RoomsPage({
           <h1 className="mt-2 font-display text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
             {tr(locale, "Rooms & Rates", "রুম ও ভাড়া")}
           </h1>
-          <p className="mt-1 text-sm text-slate-600">{fmtStay(stay)}</p>
+          <p className="mt-1 text-sm text-slate-600">{fmtStay(stay, locale)}</p>
         </div>
         <Link href="/" className="btn-outline text-xs">
           {tr(locale, "Back to Stays Overview", "হোটেল হোমে ফিরুন")}
@@ -46,7 +49,7 @@ export default async function RoomsPage({
 
       <details className="card mb-6 p-4 md:p-5" open>
         <summary className="cursor-pointer list-none font-semibold text-brand">
-          {fmtStay(stay)}{" "}
+          {fmtStay(stay, locale)}{" "}
           <span className="text-sm text-accent-dark">
             ({tr(locale, "modify dates or guests", "তারিখ বা অতিথি পরিবর্তন")})
           </span>

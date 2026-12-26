@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useSite } from "@/lib/site-context";
-import { tr } from "@/lib/i18n";
+import { fmtDigits, tr } from "@/lib/i18n";
 import { IconArrowRight, IconBed, IconChevronLeft, IconChevronRight, IconPhone } from "./Icons";
 
 const imageRoot = process.env.NEXT_PUBLIC_SHARED_SITE === "1" ? "/hotel" : "";
@@ -156,7 +156,7 @@ export function StorefrontBanner({
                 <IconChevronLeft size={16} />
               </button>
               <span className="min-w-[3.25rem] text-center text-xs font-semibold tracking-wider text-white/85">
-                {currentIndex + 1} / {count}
+                {fmtDigits(currentIndex + 1, locale)} / {fmtDigits(count, locale)}
               </span>
               <button
                 type="button"

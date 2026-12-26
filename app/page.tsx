@@ -18,7 +18,7 @@ import {
   IconStar,
   IconTag,
 } from "@/components/Icons";
-import { fmtDateLocale, fmtDigits, tr } from "@/lib/i18n";
+import { fmtDateLocale, fmtDigits, fmtTimeLocale, tr } from "@/lib/i18n";
 import { taka } from "@/lib/merchant";
 import { getHome, getOffers, getSite, type Offer } from "@/lib/site";
 import { featuredRooms, getContent, getProperties } from "@/lib/hotel";
@@ -62,7 +62,7 @@ export default async function Home() {
     getOffers().catch(() => [] as Offer[]),
   ]);
   const locale = merchant.locale;
-  const rooms = featuredRooms(home);
+  const rooms = featuredRooms(home, locale);
   const hotel = properties[0];
   const configuredFacilities = [...new Set(properties.flatMap((p) => p.facilities))];
   const facilities = configuredFacilities.length > 0 ? configuredFacilities : locale === "bn" ? defaultFacilitiesBn : defaultFacilitiesEn;
@@ -90,9 +90,9 @@ export default async function Home() {
     },
     {
       icon: IconClock,
-      value: hotel?.checkIn ? hotel.checkIn : tr(locale, "Flexible", "সহজ"),
+      value: hotel?.checkIn ? fmtTimeLocale(hotel.checkIn, locale) : tr(locale, "Flexible", "সহজ"),
       label: hotel?.checkOut
-        ? tr(locale, `Check-in · Out ${hotel.checkOut}`, `চেক-ইন · চেক-আউট ${hotel.checkOut}`)
+        ? tr(locale, `Check-in · Out ${hotel.checkOut}`, `চেক-ইন · চেক-আউট ${fmtTimeLocale(hotel.checkOut, locale)}`)
         : tr(locale, "Seamless Check-In", "ঝামেলামুক্ত চেক-ইন"),
     },
     {
@@ -228,7 +228,7 @@ export default async function Home() {
                   </div>
                   <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
                     <p className="font-display text-lg font-extrabold text-accent-dark">
-                      {taka(r.basePrice)} <span className="text-xs font-semibold text-slate-500">{tr(locale, "/ night", "/ রাত")}</span>
+                      {taka(r.basePrice, locale)} <span className="text-xs font-semibold text-slate-500">{tr(locale, "/ night", "/ রাত")}</span>
                     </p>
                     <span className="inline-flex items-center gap-1 text-xs font-bold text-brand">
                       <span>{tr(locale, "View room", "রুম দেখুন")}</span>
@@ -474,12 +474,12 @@ export default async function Home() {
             )}
             {hotel?.checkIn && (
               <p className="mt-4 text-xs font-semibold text-slate-500">
-                {tr(locale, `Check-in from ${hotel.checkIn}`, `চেক-ইন ${hotel.checkIn} থেকে`)}
-                {hotel.checkOut ? tr(locale, ` · Check-out until ${hotel.checkOut}`, ` · চেক-আউট ${hotel.checkOut} পর্যন্ত`) : ""}
+                {tr(locale, `Check-in from ${hotel.checkIn}`, `চেক-ইন ${fmtTimeLocale(hotel.checkIn, locale)} থেকে`)}
+                {hotel.checkOut ? tr(locale, ` · Check-out until ${hotel.checkOut}`, ` · চেক-আউট ${fmtTimeLocale(hotel.checkOut, locale)} পর্যন্ত`) : ""}
               </p>
             )}
           </div>
-          <LocationMap contact={merchant.contact} address={address} />
+          <LocationMap contact={merchant.contact} address={address} locale={locale} />
         </div>
       </section>
 
