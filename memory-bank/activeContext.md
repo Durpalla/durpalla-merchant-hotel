@@ -1,5 +1,9 @@
 # Active context
 
+## 2026-12-28 — Merchant hotel rate plans
+
+- Pass the selected hotel rate plan through checkout to the hold request so the gateway prices the same plan as the quote.
+
 - 2026-10-20: Added Cursor token-saving rules, ignores and this memory bank.
 - The storefront uses the tenant API.
 

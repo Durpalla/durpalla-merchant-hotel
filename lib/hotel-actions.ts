@@ -3,7 +3,7 @@ import { sf } from "./storefront";
 import { run } from "./auth-actions";
 
 export interface HotelBookingInput {
-  roomTypeId: string; checkIn: string; checkOut: string; adults: number; children: number; rooms: number; promoCode?: string;
+  roomTypeId: string; ratePlanId: string; checkIn: string; checkOut: string; adults: number; children: number; rooms: number; promoCode?: string;
   guest: { name: string; mobile: string; email?: string; nationality?: string; arrivalTime?: string; specialRequests?: string };
   idempotencyKey: string;
 }
@@ -16,7 +16,7 @@ export async function createHotelBooking(i: HotelBookingInput) {
   return run(async () => {
     const hold = await sf<{ holdId: string; expiresAt?: string }>("hotel/holds", {
       method: "POST", auth: true, headers: { "Idempotency-Key": i.idempotencyKey },
-      body: { checkIn: i.checkIn, checkOut: i.checkOut, adults: i.adults, children: i.children, lines: [{ roomTypeId: i.roomTypeId, quantity: i.rooms }] },
+      body: { checkIn: i.checkIn, checkOut: i.checkOut, adults: i.adults, children: i.children, lines: [{ roomTypeId: i.roomTypeId, ratePlanId: i.ratePlanId, quantity: i.rooms }] },
     });
     return sf<{ id: string; pnr?: string }>("bookings", {
       method: "POST", auth: true, headers: { "Idempotency-Key": `${i.idempotencyKey}:book` },

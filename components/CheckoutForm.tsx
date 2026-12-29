@@ -47,7 +47,7 @@ export function CheckoutForm({ room, stay, planId, quote, phone }: { room: RoomT
     if (!agree) return setErr(tr(locale, "Please accept the hotel policies to continue.", "এগিয়ে যেতে অনুগ্রহ করে হোটেলের নীতিমালা গ্রহণ করুন।"));
     setErr(""); setBusy(true);
     const b = await createHotelBooking({
-      roomTypeId: room.id, checkIn: stay.checkIn, checkOut: stay.checkOut, adults: stay.adults, children: stay.children, rooms: stay.rooms,
+      roomTypeId: room.id, ratePlanId: planId, checkIn: stay.checkIn, checkOut: stay.checkOut, adults: stay.adults, children: stay.children, rooms: stay.rooms,
       promoCode: stay.promo, idempotencyKey: key,
       guest: { name: `${g.firstName} ${g.lastName}`.trim(), mobile: g.phone, email: g.email || undefined, nationality: g.nationality, arrivalTime: arrival, specialRequests: [...chips, notes].filter(Boolean).join(", ") || undefined },
     });
